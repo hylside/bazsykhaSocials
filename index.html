@@ -2,199 +2,277 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Bazsykha Frosted Socials Overlay</title>
+<title>Bazsykha Socials Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  html, body { background: transparent; overflow: hidden; }
 
   body {
-    background-color: transparent;
-    overflow: hidden;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100vw;
     height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .glass-box {
+  /* ---------- Doboz ---------- */
+  .card {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 18px;
-    padding: 12px 28px 12px 12px;
+    padding: 10px;
     border-radius: 18px;
-
-    background: rgba(38, 46, 56, 0.72);
-    backdrop-filter: blur(14px) saturate(135%);
-    -webkit-backdrop-filter: blur(14px) saturate(135%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(14, 15, 18, 0.78);
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
-      0 14px 32px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+      0 20px 50px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
 
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(8px);
     transition:
-      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .card.visible { opacity: 1; transform: translateY(0); }
 
-  .glass-box.visible {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .icon-tile {
-    width: 78px;
-    height: 54px;
-    border-radius: 12px;
+  /* ---------- Bal oldal: social ---------- */
+  .social {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 14px;
+    padding-right: 22px;
+  }
+
+  .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
     flex-shrink: 0;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-    transition:
-      background 0.4s ease,
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.25s ease;
+    transition: background 0.5s ease;
+  }
+  .icon svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
   }
 
-  .icon-tile.swap {
-    transform: scale(0.92);
-    opacity: 0;
+  .yt  { background: #e62117; }
+  .ttv { background: #9146ff; }
+  .x   { background: #1c1d21; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .ig  { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
 
-  .icon-tile svg {
-    width: 28px;
-    height: 28px;
-    fill: #ffffff;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  .platform {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42);
+    line-height: 1;
   }
 
-  .social-text {
-    font-size: 32px;
-    font-weight: 900;
+  .handle {
+    font-size: 24px;
+    font-weight: 700;
     letter-spacing: -0.02em;
-    color: #ffffff;
+    color: #fff;
     line-height: 1;
     white-space: nowrap;
-    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Váltás animáció */
+  .fade {
     transition:
-      opacity 0.25s ease,
-      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.3s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.3s ease;
   }
-
-  .social-text.swap {
+  .fade.out {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(-4px);
+    filter: blur(3px);
   }
 
-  .bg-yt {
-    background: linear-gradient(135deg, #ff2a2a 0%, #c81010 100%);
+  /* ---------- Jobb oldal: kód ---------- */
+  .code {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    align-self: stretch;
+    padding: 0 20px 0 20px;
+    margin-left: 2px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .bg-ttv {
-    background: linear-gradient(135deg, #9146ff 0%, #6441a5 100%);
+  .code-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42);
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .bg-x {
-    background: linear-gradient(135deg, #272b33 0%, #0d0f14 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+  .code-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #fff;
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .bg-ig {
-    background: linear-gradient(45deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+  /* ---------- Időzítő ---------- */
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: rgba(255, 255, 255, 0.35);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @keyframes fill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
   }
 </style>
 </head>
 <body>
 
-  <div class="glass-box" id="box">
-    <div class="icon-tile bg-yt" id="tile"></div>
-    <span class="social-text" id="text">@bazsykha</span>
+  <div class="card" id="card">
+    <div class="social">
+      <div class="icon yt fade" id="icon"></div>
+      <div class="info fade" id="info">
+        <span class="platform" id="platform">YouTube</span>
+        <span class="handle" id="handle">@bazsykha</span>
+      </div>
+    </div>
+
+    <div class="code">
+      <span class="code-label">Use code</span>
+      <span class="code-value" id="codeValue">BAZSYKHA</span>
+    </div>
+
+    <div class="progress"><div class="progress-fill" id="bar"></div></div>
   </div>
 
   <script>
+    /* ===== BEÁLLÍTÁSOK ===== */
+    // OBS-ben felülírható: bazsykha-overlay.html?code=VALAMI
+    const CODE = new URLSearchParams(location.search).get('code') || 'BAZSYKHA';
+    const SHOW_TIME = 4500;   // egy platform ideje (ms)
+
     const socials = [
       {
-        handle: "@bazsykha",
-        bgClass: "bg-yt",
+        name: 'YouTube', handle: '@bazsykha', cls: 'yt',
         icon: `<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
       },
       {
-        handle: "@bazsykha",
-        bgClass: "bg-ttv",
+        name: 'Twitch', handle: '@bazsykha', cls: 'ttv',
         icon: `<svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>`
       },
       {
-        handle: "@Bazsykha19",
-        bgClass: "bg-x",
+        name: 'X', handle: '@Bazsykha19', cls: 'x',
         icon: `<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
       },
       {
-        handle: "@bazsykha",
-        bgClass: "bg-ig",
+        name: 'Instagram', handle: '@bazsykha', cls: 'ig',
         icon: `<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`
       }
     ];
 
-    const SHOW_TIME = 4500;
-    const REST_TIME = 12000;
+    /* ===== LOGIKA ===== */
+    const card = document.getElementById('card');
+    const icon = document.getElementById('icon');
+    const info = document.getElementById('info');
+    const platformEl = document.getElementById('platform');
+    const handleEl = document.getElementById('handle');
+    const bar = document.getElementById('bar');
 
-    const box = document.getElementById('box');
-    const tile = document.getElementById('tile');
-    const text = document.getElementById('text');
+    document.getElementById('codeValue').textContent = CODE.toUpperCase();
 
     let idx = 0;
 
-    function applySocial(i) {
+    // Fix szélesség a leghosszabb handle alapján, hogy ne ugráljon a doboz
+    function lockWidth() {
+      let max = 0;
+      for (const s of socials) {
+        platformEl.textContent = s.name;
+        handleEl.textContent = s.handle;
+        max = Math.max(max, info.scrollWidth);
+      }
+      info.style.minWidth = Math.ceil(max) + 'px';
+    }
+
+    function apply(i) {
       const s = socials[i];
-      tile.className = 'icon-tile ' + s.bgClass;
-      tile.innerHTML = s.icon;
-      text.textContent = s.handle;
+      icon.className = 'icon fade ' + s.cls;
+      icon.innerHTML = s.icon;
+      platformEl.textContent = s.name;
+      handleEl.textContent = s.handle;
+    }
+
+    function runProgress() {
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = `fill ${SHOW_TIME}ms linear forwards`;
     }
 
     function startCycle() {
       idx = 0;
-      applySocial(0);
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          box.classList.add('visible');
-        });
-      });
-
-      stepNext();
+      apply(0);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        card.classList.add('visible');
+        runProgress();
+      }));
+      next();
     }
 
-    function stepNext() {
+    // Folyamatos körforgás – a doboz soha nem tűnik el
+    function next() {
       setTimeout(() => {
-        idx++;
-        if (idx < socials.length) {
-          tile.classList.add('swap');
-          text.classList.add('swap');
-
-          setTimeout(() => {
-            applySocial(idx);
-            tile.classList.remove('swap');
-            text.classList.remove('swap');
-            stepNext();
-          }, 240);
-        } else {
-          box.classList.remove('visible');
-          setTimeout(startCycle, REST_TIME);
-        }
+        idx = (idx + 1) % socials.length;
+        icon.classList.add('out');
+        info.classList.add('out');
+        setTimeout(() => {
+          apply(idx);
+          info.classList.remove('out');
+          requestAnimationFrame(() => icon.classList.remove('out'));
+          runProgress();
+          next();
+        }, 300);
       }, SHOW_TIME);
     }
 
-    setTimeout(startCycle, 600);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      lockWidth();
+      apply(0);
+      setTimeout(startCycle, 600);
+    });
   </script>
 </body>
 </html>
