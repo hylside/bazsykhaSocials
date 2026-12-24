@@ -110,19 +110,42 @@
     filter: blur(3px);
   }
 
-  /* ---------- Jobb oldal: kód ---------- */
-  .code {
+  /* ---------- Jobb oldal: váltakozó (USE CODE / !1v1 + kép) ---------- */
+  .right-slot {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0 20px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    min-width: 215px;
+  }
+
+  .promo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .promo-thumb {
+    width: 68px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    filter: saturate(1.15) contrast(1.05);
+    flex-shrink: 0;
+  }
+
+  .promo-text {
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 6px;
-    align-self: stretch;
-    padding: 0 20px 0 20px;
-    margin-left: 2px;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .code-label {
+  .promo-label {
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -132,7 +155,7 @@
     white-space: nowrap;
   }
 
-  .code-value {
+  .promo-value {
     font-size: 24px;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -172,9 +195,14 @@
       </div>
     </div>
 
-    <div class="code">
-      <span class="code-label">Use code</span>
-      <span class="code-value" id="codeValue">BAZSYKHA</span>
+    <div class="right-slot">
+      <div class="promo fade" id="promo">
+        <img src="landscape_comp.jpeg" alt="1v1 Map" class="promo-thumb" id="promoThumb" style="display: none;">
+        <div class="promo-text">
+          <span class="promo-label" id="promoLabel">Use code</span>
+          <span class="promo-value" id="promoValue">BAZSYKHA</span>
+        </div>
+      </div>
     </div>
 
     <div class="progress"><div class="progress-fill" id="bar"></div></div>
@@ -183,8 +211,8 @@
   <script>
     /* ===== BEÁLLÍTÁSOK ===== */
     // OBS-ben felülírható: bazsykha-overlay.html?code=VALAMI
-    const CODE = new URLSearchParams(location.search).get('code') || 'BAZSYKHA';
-    const SHOW_TIME = 4500;   // egy platform ideje (ms)
+    const CODE = (new URLSearchParams(location.search).get('code') || 'BAZSYKHA').toUpperCase();
+    const SHOW_TIME = 4500;   // egy kör ideje (ms)
 
     const socials = [
       {
@@ -205,19 +233,26 @@
       }
     ];
 
+    const promos = [
+      { type: 'code', label: 'Use code', value: CODE },
+      { type: 'map',  label: '1v1 Map',  value: '!1v1', src: 'landscape_comp.jpeg' }
+    ];
+
     /* ===== LOGIKA ===== */
     const card = document.getElementById('card');
     const icon = document.getElementById('icon');
     const info = document.getElementById('info');
     const platformEl = document.getElementById('platform');
     const handleEl = document.getElementById('handle');
+    const promo = document.getElementById('promo');
+    const promoThumb = document.getElementById('promoThumb');
+    const promoLabel = document.getElementById('promoLabel');
+    const promoValue = document.getElementById('promoValue');
     const bar = document.getElementById('bar');
 
-    document.getElementById('codeValue').textContent = CODE.toUpperCase();
+    let socialIdx = 0;
+    let promoIdx = 0;
 
-    let idx = 0;
-
-    // Fix szélesség a leghosszabb handle alapján, hogy ne ugráljon a doboz
     function lockWidth() {
       let max = 0;
       for (const s of socials) {
@@ -228,12 +263,26 @@
       info.style.minWidth = Math.ceil(max) + 'px';
     }
 
-    function apply(i) {
+    function applySocial(i) {
       const s = socials[i];
       icon.className = 'icon fade ' + s.cls;
       icon.innerHTML = s.icon;
       platformEl.textContent = s.name;
       handleEl.textContent = s.handle;
+    }
+
+    function applyPromo(i) {
+      const p = promos[i];
+      promoLabel.textContent = p.label;
+      promoValue.textContent = p.value;
+      if (p.type === 'map') {
+        promoThumb.src = p.src;
+        promoThumb.style.display = 'block';
+        promoValue.style.letterSpacing = '-0.01em';
+      } else {
+        promoThumb.style.display = 'none';
+        promoValue.style.letterSpacing = '0.06em';
+      }
     }
 
     function runProgress() {
@@ -243,8 +292,10 @@
     }
 
     function startCycle() {
-      idx = 0;
-      apply(0);
+      socialIdx = 0;
+      promoIdx = 0;
+      applySocial(0);
+      applyPromo(0);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         card.classList.add('visible');
         runProgress();
@@ -252,16 +303,23 @@
       next();
     }
 
-    // Folyamatos körforgás – a doboz soha nem tűnik el
     function next() {
       setTimeout(() => {
-        idx = (idx + 1) % socials.length;
+        socialIdx = (socialIdx + 1) % socials.length;
+        promoIdx = (promoIdx + 1) % promos.length;
+
         icon.classList.add('out');
         info.classList.add('out');
+        promo.classList.add('out');
+
         setTimeout(() => {
-          apply(idx);
+          applySocial(socialIdx);
+          applyPromo(promoIdx);
+
           info.classList.remove('out');
+          promo.classList.remove('out');
           requestAnimationFrame(() => icon.classList.remove('out'));
+
           runProgress();
           next();
         }, 300);
@@ -270,7 +328,8 @@
 
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       lockWidth();
-      apply(0);
+      applySocial(0);
+      applyPromo(0);
       setTimeout(startCycle, 600);
     });
   </script>
